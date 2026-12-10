@@ -1,0 +1,342 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Special+Elite&display=swap');
+
+:root {
+  --background: #151713;
+  --panel: #252b23;
+  --panel-light: #30382d;
+  --gold: #c8aa6c;
+  --cream: #eee5cf;
+  --muted: #aaa995;
+  --red: #713d32;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 22px 14px;
+  background: radial-gradient(ellipse at top, #30372b 0%, #151713 65%);
+  color: var(--cream);
+  font-family: 'DM Sans', sans-serif;
+}
+
+.game-shell {
+  max-width: 900px;
+  margin: auto;
+  padding: 25px;
+  background: rgba(30, 35, 29, .97);
+  border: 1px solid #766744;
+  border-radius: 12px;
+  box-shadow: 0 18px 60px #0008;
+}
+
+.hero {
+  text-align: center;
+  padding: 10px 0 20px;
+}
+
+.eyebrow {
+  color: var(--gold);
+  letter-spacing: 5px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+h1 {
+  color: var(--gold);
+  font-family: 'Special Elite', serif;
+  font-size: clamp(38px, 8vw, 66px);
+  margin: 14px 0;
+  letter-spacing: 2px;
+}
+
+.hero p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.ornament {
+  color: var(--gold);
+  font-size: 12px;
+  margin-top: 18px;
+  letter-spacing: 4px;
+}
+
+.rules {
+  background: var(--panel-light);
+  border-left: 3px solid var(--gold);
+  padding: 14px 17px;
+  margin: 12px 0 20px;
+  border-radius: 4px;
+}
+
+.rules h2 {
+  color: var(--gold);
+  font-size: 11px;
+  letter-spacing: 3px;
+  margin: 0 0 8px;
+}
+
+.rules p {
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0;
+  color: var(--cream);
+}
+
+.status {
+  background: #3a3b2d;
+  color: #e7cf96;
+  text-align: center;
+  border: 1px solid #756342;
+  border-radius: 6px;
+  padding: 14px;
+  margin: 20px 0;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.section-heading {
+  text-align: center;
+  color: var(--gold);
+  letter-spacing: 3px;
+  font-size: 12px;
+  margin: 22px 0 14px;
+}
+
+.opponents {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.opponent {
+  background: var(--panel);
+  border: 1px solid #505b48;
+  border-radius: 8px;
+  text-align: center;
+  padding: 13px 7px;
+  min-width: 0;
+  transition: border .2s, background .2s;
+}
+
+.opponent.active {
+  border: 2px solid var(--gold);
+  background: #3b4031;
+}
+
+.opponent h3 {
+  color: var(--cream);
+  font-family: 'Special Elite', serif;
+  font-size: 14px;
+  margin: 0 0 6px;
+}
+
+.count {
+  color: var(--muted);
+  font-size: 11px;
+  margin-bottom: 8px;
+}
+
+.back-card {
+  display: inline-flex;
+  width: 30px;
+  height: 43px;
+  margin: 3px 2px;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--gold);
+  border-radius: 4px;
+  color: #f3dfb0;
+  background: repeating-linear-gradient(45deg, #713d32, #713d32 4px, #8a5140 4px, #8a5140 8px);
+  font-size: 17px;
+}
+
+.back-card:disabled {
+  opacity: .72;
+  cursor: default;
+}
+
+button {
+  font-family: inherit;
+}
+
+.draw-card {
+  cursor: pointer;
+  transition: transform .18s, box-shadow .18s;
+}
+
+.draw-card:hover,
+.draw-card:focus-visible {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 12px #0006;
+  outline: 2px solid #f1d69a;
+  outline-offset: 2px;
+}
+
+.your-area {
+  margin-top: 25px;
+  padding: 15px;
+  background: #20281f;
+  border: 1px solid #56604a;
+  border-radius: 8px;
+}
+
+.hand {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  min-height: 110px;
+}
+
+.playing-card {
+  width: 88px;
+  min-height: 119px;
+  padding: 10px 5px;
+  border: 2px solid #c6b58c;
+  border-radius: 7px;
+  background: #e9e0ca;
+  color: #28271f;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: 'Special Elite', serif;
+  font-size: 12px;
+  text-align: center;
+  box-shadow: 0 4px 9px #0004;
+}
+
+.playing-card .symbol {
+  font-size: 27px;
+}
+
+.playing-card.last-card {
+  background: #633c32;
+  color: #fff0d0;
+  border-color: var(--gold);
+}
+
+.hint {
+  color: var(--muted);
+  text-align: center;
+  font-size: 12px;
+  margin: 16px 0 2px;
+}
+
+.scoreboard {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  padding: 20px 5px 5px;
+}
+
+.scoreboard > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.score-number {
+  font-family: 'Special Elite', serif;
+  font-size: 24px;
+  color: var(--gold);
+}
+
+.score-label {
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.gold-button {
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--gold);
+  color: #201f18;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: background .2s, transform .2s;
+}
+
+.gold-button:hover,
+.gold-button:focus-visible {
+  background: #e5cd94;
+  transform: translateY(-2px);
+  outline: 2px solid #f1d69a;
+  outline-offset: 2px;
+}
+
+.result {
+  text-align: center;
+  padding: 25px;
+  margin-top: 22px;
+  border: 1px solid var(--gold);
+  background: var(--panel-light);
+  border-radius: 8px;
+}
+
+.result-symbol {
+  font-size: 38px;
+  color: var(--gold);
+}
+
+.result h2 {
+  font-family: 'Special Elite', serif;
+  color: var(--gold);
+  font-size: 27px;
+}
+
+.result p {
+  color: var(--cream);
+  line-height: 1.6;
+}
+
+.hidden {
+  display: none;
+}
+
+footer {
+  text-align: center;
+  color: #827e6b;
+  font-size: 9px;
+  letter-spacing: 3px;
+  margin-top: 28px;
+}
+
+@media (max-width: 520px) {
+  body {
+    padding: 10px 6px;
+  }
+
+  .game-shell {
+    padding: 15px 11px;
+  }
+
+  .opponents {
+    gap: 6px;
+  }
+
+  .opponent h3 {
+    font-size: 12px;
+  }
+
+  .playing-card {
+    width: 76px;
+    min-height: 105px;
+    font-size: 11px;
+  }
+
+  .scoreboard {
+    justify-content: center;
+  }
+}

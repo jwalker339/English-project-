@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Last Guest</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <div class="game-shell">
+    <header class="hero">
+      <div class="eyebrow">A MYSTERY CARD GAME</div>
+      <h1>THE LAST GUEST</h1>
+      <p>Inspired by <i>And Then There Were None</i></p>
+      <div class="ornament" aria-hidden="true">✦ ━━━━━━━━━ ✦</div>
+    </header>
+
+    <section class="rules">
+      <h2>THE RULES</h2>
+      <p>Draw a card from the next guest. Matching pairs are discarded. Don't be the one left holding <strong>The Last Guest</strong>!</p>
+    </section>
+
+    <div id="status" class="status" role="status" aria-live="polite">The guests are arriving...</div>
+
+    <section>
+      <h2 class="section-heading">THE OTHER GUESTS</h2>
+      <div id="opponents" class="opponents"></div>
+    </section>
+
+    <section class="your-area">
+      <h2 class="section-heading">YOUR HAND</h2>
+      <div id="hand" class="hand"></div>
+      <p id="hint" class="hint">Your cards will appear here.</p>
+    </section>
+
+    <div class="scoreboard">
+      <div>
+        <span class="score-number" id="pairs">0</span>
+        <span class="score-label">PAIRS DISCARDED</span>
+      </div>
+      <div>
+        <span class="score-number" id="remaining">13</span>
+        <span class="score-label">CARDS REMAINING</span>
+      </div>
+      <button id="new-game" class="gold-button" type="button">NEW GAME</button>
+    </div>
+
+    <section id="result" class="result hidden" aria-live="polite">
+      <div class="result-symbol" aria-hidden="true">♠</div>
+      <h2 id="result-title">MYSTERY SOLVED</h2>
+      <p id="result-text"></p>
+      <button id="play-again" class="gold-button" type="button">PLAY AGAIN</button>
+    </section>
+
+    <footer>FOUR GUESTS. ONE MYSTERY. ONE LAST CARD.</footer>
+  </div>
+</body>
+</html>
