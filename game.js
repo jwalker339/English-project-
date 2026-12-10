@@ -1,19 +1,19 @@
 const names = ["You", "Vera", "Lombard", "Dr. Armstrong"];
 
 const deckInfo = [
-  ["Telegram", "✉️"],
-  ["Telegram", "✉️"],
-  ["Footprints", "👣"],
-  ["Footprints", "👣"],
-  ["Island Map", "🗺️"],
-  ["Island Map", "🗺️"],
-  ["Pocket Watch", "⌚"],
-  ["Pocket Watch", "⌚"],
-  ["Secret Note", "📜"],
-  ["Secret Note", "📜"],
-  ["Key", "🗝️"],
-  ["Key", "🗝️"],
-  ["The Last Guest", "♠️"]
+  ["Telegram", "✉"],
+  ["Telegram", "✉"],
+  ["Footprints", "◉"],
+  ["Footprints", "◉"],
+  ["Island Map", "◆"],
+  ["Island Map", "◆"],
+  ["Pocket Watch", "◷"],
+  ["Pocket Watch", "◷"],
+  ["Secret Note", "§"],
+  ["Secret Note", "§"],
+  ["Key", "⚿"],
+  ["Key", "⚿"],
+  ["The Last Guest", "♠"]
 ];
 
 let players = [];
@@ -22,6 +22,8 @@ let discarded = 0;
 let busy = false;
 let finished = false;
 let gameTimer = null;
+let soundEnabled = true;
+let audioContext = null;
 
 const $ = id => document.getElementById(id);
 
@@ -75,25 +77,49 @@ function totalCards() {
 }
 
 function nextWithCards(from) {
-  for (let step = 1; step <= players.length; step++) {
-    const index = (from + step) % players.length;
+  if (!players.length) return -1;
 
-    if (players[index].hand.length > 0) {
-      return index;
-    }
+  return nextAliveIndex(
+    players.map(player => player.hand.length),
+    from
+  );
+}
+
+function nextAliveIndex(handLengths, from) {
+  if (!handLengths.length) return -1;
+
+  for (let step = 1; step <= handLengths.length; step++) {
+    const index = (from + step) % handLengths.length;
+    if (handLengths[index] > 0) return index;
   }
 
   return -1;
 }
 
+function playTone(frequency, duration = 0.08) {
+  if (!soundEnabled) return;
+
+  try {
+    audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    oscillator.type = "sine";
+    oscillator.frequency.value = frequency;
+    gain.gain.setValueAtTime(0.035, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + duration);
+  } catch (error) {
+    soundEnabled = false;
+  }
+}
+
 function startGame() {
   clearTimeout(gameTimer);
 
-  players = names.map(name => ({
-    name,
-    hand: []
-  }));
-
+  players = names.map(name => ({ name, hand: [] }));
   const deck = shuffle(makeDeck());
 
   deck.forEach((card, index) => {
@@ -101,7 +127,6 @@ function startGame() {
   });
 
   discarded = 0;
-
   players.forEach(player => {
     discarded += removePairs(player.hand);
   });
@@ -112,7 +137,8 @@ function startGame() {
 
   $("result").classList.add("hidden");
   $("status").textContent = "The mystery begins...";
-  $("hint").textContent = "Wait for your turn.";
+  $("hint").textContent = "Choose a card when it is your turn.";
+  playTone(392, 0.12);
 
   render();
   advanceTurn();
@@ -128,35 +154,41 @@ function render() {
   players.forEach((player, index) => {
     if (index === 0) return;
 
-    const div = document.createElement("div");
-    div.className = "opponent" + (turn === index ? " active" : "");
+    const div = document.createElement("article");
+    div.className = "opponent";
+    if (turn === index && !finished) div.classList.add("active");
+    if (player.hand.length === 0) div.classList.add("out");
 
     const heading = document.createElement("h3");
     heading.textContent = player.name;
 
     const count = document.createElement("div");
     count.className = "count";
-    count.textContent = player.hand.length + " cards";
+    count.textContent = player.hand.length === 0
+      ? "No cards"
+      : player.hand.length === 1
+        ? "1 card"
+        : `${player.hand.length} cards`;
 
     div.append(heading, count);
+
+    const target = nextWithCards(turn);
 
     player.hand.forEach((card, cardIndex) => {
       const back = document.createElement("button");
       back.className = "back-card";
       back.type = "button";
       back.textContent = "♠";
-      back.setAttribute("aria-label", "Draw a mystery card");
+      back.setAttribute("aria-label", `Draw a face-down card from ${player.name}`);
 
       if (
         turn === 0 &&
+        target === index &&
         !busy &&
-        !finished &&
-        index === nextWithCards(0)
+        !finished
       ) {
         back.classList.add("draw-card");
-        back.addEventListener("click", () => {
-          drawCard(index, 0, cardIndex);
-        });
+        back.addEventListener("click", () => drawCard(index, 0, cardIndex));
       } else {
         back.disabled = true;
       }
@@ -172,12 +204,15 @@ function render() {
 
   players[0].hand.forEach(card => {
     const cardElement = document.createElement("div");
-
-    cardElement.className =
-      "playing-card" + (card.last ? " last-card" : "");
+    cardElement.className = "playing-card" + (card.last ? " last-card" : "");
+    cardElement.setAttribute(
+      "aria-label",
+      card.last ? "The Last Guest" : card.name
+    );
 
     const symbol = document.createElement("span");
     symbol.className = "symbol";
+    symbol.setAttribute("aria-hidden", "true");
     symbol.textContent = card.symbol;
 
     const label = document.createElement("span");
@@ -224,33 +259,34 @@ function playerTurn() {
 
   $("status").textContent =
     "YOUR TURN — Draw from " + players[target].name + ".";
-
   $("hint").textContent =
     "Tap one of " + players[target].name + "'s face-down cards.";
-
+  playTone(523, 0.08);
   render();
 }
 
 function drawCard(from, to, index) {
   if (busy || finished) return;
-
   if (!players[from] || !players[from].hand[index]) return;
+  if (turn !== to) return;
 
   busy = true;
-
   const card = players[from].hand.splice(index, 1)[0];
   players[to].hand.push(card);
 
   const pairsMade = removePairs(players[to].hand);
   discarded += pairsMade;
+  playTone(pairsMade > 0 ? 659 : 330, 0.1);
 
   if (pairsMade > 0) {
     $("status").textContent =
-      players[to].name + " found a matching pair!";
-    $("hint").textContent = "A pair has been discarded.";
+      players[to].name + (pairsMade === 1
+        ? " discarded a matching pair!"
+        : ` discarded ${pairsMade} matching pairs!`);
+    $("hint").textContent = "A clue pair has vanished from the case.";
   } else {
     $("status").textContent =
-      players[to].name + " drew a card.";
+      players[to].name + " drew a mystery card.";
     $("hint").textContent = "No matching pair. The mystery continues...";
   }
 
@@ -262,7 +298,6 @@ function drawCard(from, to, index) {
   }
 
   turn = nextWithCards(to);
-
   busy = false;
   render();
 
@@ -281,20 +316,15 @@ function computerTurn() {
   }
 
   busy = true;
-
   $("status").textContent =
     players[current].name + " is choosing a card...";
-
-  $("hint").textContent =
-    "The guests are taking their turns.";
-
+  $("hint").textContent = "The guests are taking their turns.";
   render();
 
   gameTimer = setTimeout(() => {
     if (finished) return;
 
     const hand = players[target].hand;
-
     if (hand.length === 0) {
       busy = false;
       turn = nextWithCards(current);
@@ -302,14 +332,14 @@ function computerTurn() {
       return;
     }
 
+    busy = false;
     const randomIndex = Math.floor(Math.random() * hand.length);
     drawCard(target, current, randomIndex);
-  }, 1000);
+  }, 950);
 }
 
 function endGame() {
   clearTimeout(gameTimer);
-
   finished = true;
   busy = false;
 
@@ -323,26 +353,75 @@ function endGame() {
   if (loser && loser.name === "You") {
     title.textContent = "THE LAST GUEST";
     message.textContent =
-      "You are left holding The Last Guest. " +
-      "The mystery has caught you this time!";
+      "You are left holding The Last Guest. The mystery has caught you this time.";
   } else if (loser) {
     title.textContent = "MYSTERY SOLVED";
     message.textContent =
-      loser.name + " was left holding The Last Guest. " +
-      "You escaped the mystery and won!";
+      loser.name + " was left holding The Last Guest. You escaped the mystery and won!";
   } else {
     title.textContent = "THE MYSTERY ENDS";
-    message.textContent = "The game has ended.";
+    message.textContent = "The cards have settled, but the truth remains unseen.";
   }
 
+  playTone(loser && loser.name === "You" ? 196 : 784, 0.28);
   $("result").classList.remove("hidden");
   $("status").textContent = "THE GAME IS OVER";
   $("hint").textContent = "Start another game to play again.";
-
   render();
 }
 
-$("new-game").addEventListener("click", startGame);
-$("play-again").addEventListener("click", startGame);
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  const button = $("sound-toggle");
+  button.setAttribute("aria-pressed", String(soundEnabled));
+  button.setAttribute("aria-label", soundEnabled ? "Turn sound off" : "Turn sound on");
+  button.innerHTML = soundEnabled ? '<span aria-hidden="true">♪</span>' : '<span aria-hidden="true">×</span>';
+  if (soundEnabled) playTone(523, 0.08);
+}
 
-startGame();
+function openRules() {
+  const dialog = $("rules-dialog");
+  if (typeof dialog.showModal === "function") {
+    dialog.showModal();
+  } else {
+    dialog.setAttribute("open", "");
+  }
+}
+
+function closeRules() {
+  const dialog = $("rules-dialog");
+  if (typeof dialog.close === "function") {
+    dialog.close();
+  } else {
+    dialog.removeAttribute("open");
+  }
+}
+
+function bindEvents() {
+  $("new-game").addEventListener("click", startGame);
+  $("play-again").addEventListener("click", startGame);
+  $("how-to-play").addEventListener("click", openRules);
+  $("close-rules").addEventListener("click", closeRules);
+  $("start-from-rules").addEventListener("click", closeRules);
+  $("sound-toggle").addEventListener("click", toggleSound);
+
+  $("rules-dialog").addEventListener("click", event => {
+    if (event.target === $("rules-dialog")) closeRules();
+  });
+}
+
+if (typeof document !== "undefined") {
+  bindEvents();
+  startGame();
+}
+
+if (typeof module !== "undefined") {
+  module.exports = {
+    makeDeck,
+    removePairs,
+    shuffle,
+    nextWithCards,
+    nextAliveIndex,
+    deckInfo
+  };
+}
