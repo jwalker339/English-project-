@@ -96,16 +96,19 @@ function nextAliveIndex(handLengths, from) {
   return -1;
 }
 
-function playTone(frequency, duration = 0.08) {
+function playTone(frequency, duration = 0.07) {
   if (!soundEnabled) return;
 
   try {
     audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+    if (audioContext.state === "suspended") {
+      audioContext.resume();
+    }
     const oscillator = audioContext.createOscillator();
     const gain = audioContext.createGain();
     oscillator.type = "sine";
     oscillator.frequency.value = frequency;
-    gain.gain.setValueAtTime(0.035, audioContext.currentTime);
+    gain.gain.setValueAtTime(0.03, audioContext.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
     oscillator.connect(gain);
     gain.connect(audioContext.destination);
@@ -138,7 +141,7 @@ function startGame() {
   $("result").classList.add("hidden");
   $("status").textContent = "The mystery begins...";
   $("hint").textContent = "Choose a card when it is your turn.";
-  playTone(392, 0.12);
+  playTone(392, 0.1);
 
   render();
   advanceTurn();
@@ -150,6 +153,8 @@ function render() {
 
   const opponentArea = $("opponents");
   opponentArea.innerHTML = "";
+
+  const playerDrawTarget = nextWithCards(0);
 
   players.forEach((player, index) => {
     if (index === 0) return;
@@ -172,8 +177,6 @@ function render() {
 
     div.append(heading, count);
 
-    const target = nextWithCards(turn);
-
     player.hand.forEach((card, cardIndex) => {
       const back = document.createElement("button");
       back.className = "back-card";
@@ -183,7 +186,7 @@ function render() {
 
       if (
         turn === 0 &&
-        target === index &&
+        playerDrawTarget === index &&
         !busy &&
         !finished
       ) {
@@ -224,14 +227,15 @@ function render() {
 }
 
 function advanceTurn() {
-  if (finished || busy) return;
+  if (finished) return;
+  busy = false;
 
   if (totalCards() <= 1) {
     endGame();
     return;
   }
 
-  if (players[turn].hand.length === 0) {
+  if (!players[turn] || players[turn].hand.length === 0) {
     turn = nextWithCards(turn);
   }
 
@@ -257,11 +261,12 @@ function playerTurn() {
     return;
   }
 
+  busy = false;
   $("status").textContent =
     "YOUR TURN — Draw from " + players[target].name + ".";
   $("hint").textContent =
     "Tap one of " + players[target].name + "'s face-down cards.";
-  playTone(523, 0.08);
+  playTone(523, 0.07);
   render();
 }
 
@@ -271,12 +276,14 @@ function drawCard(from, to, index) {
   if (turn !== to) return;
 
   busy = true;
+  clearTimeout(gameTimer);
+
   const card = players[from].hand.splice(index, 1)[0];
   players[to].hand.push(card);
 
   const pairsMade = removePairs(players[to].hand);
   discarded += pairsMade;
-  playTone(pairsMade > 0 ? 659 : 330, 0.1);
+  playTone(pairsMade > 0 ? 659 : 330, 0.08);
 
   if (pairsMade > 0) {
     $("status").textContent =
@@ -291,17 +298,15 @@ function drawCard(from, to, index) {
   }
 
   if (totalCards() <= 1) {
-    busy = false;
     render();
     endGame();
     return;
   }
 
   turn = nextWithCards(to);
-  busy = false;
   render();
 
-  gameTimer = setTimeout(advanceTurn, 850);
+  gameTimer = setTimeout(advanceTurn, 450);
 }
 
 function computerTurn() {
@@ -316,6 +321,8 @@ function computerTurn() {
   }
 
   busy = true;
+  clearTimeout(gameTimer);
+
   $("status").textContent =
     players[current].name + " is choosing a card...";
   $("hint").textContent = "The guests are taking their turns.";
@@ -325,17 +332,16 @@ function computerTurn() {
     if (finished) return;
 
     const hand = players[target].hand;
-    if (hand.length === 0) {
-      busy = false;
+    if (!hand || hand.length === 0) {
       turn = nextWithCards(current);
       advanceTurn();
       return;
     }
 
-    busy = false;
     const randomIndex = Math.floor(Math.random() * hand.length);
+    busy = false;
     drawCard(target, current, randomIndex);
-  }, 950);
+  }, 450);
 }
 
 function endGame() {
@@ -363,7 +369,7 @@ function endGame() {
     message.textContent = "The cards have settled, but the truth remains unseen.";
   }
 
-  playTone(loser && loser.name === "You" ? 196 : 784, 0.28);
+  playTone(loser && loser.name === "You" ? 196 : 784, 0.22);
   $("result").classList.remove("hidden");
   $("status").textContent = "THE GAME IS OVER";
   $("hint").textContent = "Start another game to play again.";
@@ -376,7 +382,7 @@ function toggleSound() {
   button.setAttribute("aria-pressed", String(soundEnabled));
   button.setAttribute("aria-label", soundEnabled ? "Turn sound off" : "Turn sound on");
   button.innerHTML = soundEnabled ? '<span aria-hidden="true">♪</span>' : '<span aria-hidden="true">×</span>';
-  if (soundEnabled) playTone(523, 0.08);
+  if (soundEnabled) playTone(523, 0.07);
 }
 
 function openRules() {
