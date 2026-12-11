@@ -4,22 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
   <meta name="theme-color" content="#171a15">
-  <meta name="description" content="The Last Guest - an Old Maid-style mystery card game inspired by And Then There Were None.">
+  <meta name="description" content="The Last Guest - a 10-player pass-the-iPad mystery card game inspired by And Then There Were None.">
   <title>The Last Guest</title>
+  <!-- Connects styles.css in the root folder -->
   <link rel="stylesheet" href="styles.css">
+  <!-- Loads game.js after the HTML elements exist -->
   <script src="game.js" defer></script>
 </head>
 <body>
   <main class="game-shell">
     <header class="hero">
       <div class="hero-actions">
-        <button id="how-to-play" class="text-button" type="button" aria-haspopup="dialog">HOW TO PLAY</button>
+        <button id="how-to-play" class="text-button" type="button" aria-haspopup="dialog">HOW TO PLAY & 10 CONNECTIONS</button>
         <button id="sound-toggle" class="icon-button" type="button" aria-label="Turn sound off" aria-pressed="true">
           <span aria-hidden="true">♪</span>
         </button>
       </div>
 
-      <div class="eyebrow">A MYSTERY CARD GAME</div>
+      <div class="eyebrow">10 REAL PLAYERS • 51 CARDS • PASS THE IPAD</div>
       <h1>THE LAST GUEST</h1>
       <p>Inspired by <i>And Then There Were None</i></p>
       <div class="ornament" aria-hidden="true">✦ ━━━━━━━━ ✦</div>
@@ -27,21 +29,35 @@
 
     <section class="rules" aria-labelledby="rules-title">
       <h2 id="rules-title">THE RULES</h2>
-      <p>Draw a card from the guest to your left. Matching pairs disappear. Don't be the one left holding <strong>The Last Guest</strong>.</p>
+      <p>Ten real players each receive a <strong>secret character</strong> hidden from everyone else. Pass the iPad, draw a face-down card, match clue pairs, and don't be left holding <strong>The Last Guest</strong>.</p>
     </section>
 
-    <div id="status" class="status" role="status" aria-live="polite">The guests are arriving...</div>
+    <div id="status" class="status" role="status" aria-live="polite">51 cards dealt across 10 real players...</div>
 
-    <section class="opponents-section" aria-labelledby="opponents-title">
-      <h2 id="opponents-title" class="section-heading">THE OTHER GUESTS</h2>
-      <div id="opponents" class="opponents"></div>
+    <div id="rhyme-banner" class="rhyme-banner" aria-live="polite">
+      <span class="rhyme-label">NURSERY RHYME PROGRESSION</span>
+      <span id="rhyme-text" class="rhyme-text">Ten little soldier boys went out to dine...</span>
+    </div>
+
+    <section id="pass-screen" class="pass-screen hidden" aria-live="polite">
+      <h2 id="pass-title">PASS THE IPAD TO PLAYER 1</h2>
+      <p id="pass-subtitle">Make sure other players aren't looking before revealing your secret character and hand.</p>
+      <button id="reveal-hand" class="gold-button" type="button">TAP WHEN YOU HAVE THE IPAD</button>
     </section>
 
-    <section class="your-area" aria-labelledby="hand-title">
-      <h2 id="hand-title" class="section-heading">YOUR HAND</h2>
-      <div id="hand" class="hand" aria-live="polite"></div>
-      <p id="hint" class="hint">Your cards will appear here.</p>
-    </section>
+    <div id="table-area">
+      <section class="opponents-section" aria-labelledby="opponents-title">
+        <h2 id="opponents-title" class="section-heading">OTHER PLAYERS (SECRET IDENTITIES HIDDEN)</h2>
+        <div id="opponents" class="opponents"></div>
+      </section>
+
+      <section class="your-area" aria-labelledby="hand-title">
+        <h2 id="hand-title" class="section-heading">YOUR HAND</h2>
+        <div id="your-role" class="your-role">Secret Character: Hidden</div>
+        <div id="hand" class="hand" aria-live="polite"></div>
+        <p id="hint" class="hint">Your cards will appear here.</p>
+      </section>
+    </div>
 
     <section class="scoreboard" aria-label="Game statistics">
       <div class="stat">
@@ -49,8 +65,12 @@
         <span class="score-label">PAIRS DISCARDED</span>
       </div>
       <div class="stat">
-        <span class="score-number" id="remaining">13</span>
+        <span class="score-number" id="remaining">51</span>
         <span class="score-label">CARDS REMAINING</span>
+      </div>
+      <div class="stat">
+        <span class="score-number" id="rhyme-step">1 / 10</span>
+        <span class="score-label">RHYME STEP</span>
       </div>
       <button id="new-game" class="gold-button" type="button">NEW GAME</button>
     </section>
@@ -62,19 +82,21 @@
       <button id="play-again" class="gold-button" type="button">PLAY AGAIN</button>
     </section>
 
-    <footer>FOUR GUESTS. ONE MYSTERY. ONE LAST CARD.</footer>
+    <footer>TEN REAL PLAYERS. 51 CARDS. ONE LAST CARD.</footer>
   </main>
 
   <dialog id="rules-dialog" class="rules-dialog" aria-labelledby="dialog-title">
     <button id="close-rules" class="dialog-close" type="button" aria-label="Close instructions">×</button>
     <div class="dialog-symbol" aria-hidden="true">♠</div>
-    <h2 id="dialog-title">HOW TO PLAY</h2>
+    <h2 id="dialog-title">HOW TO PLAY & 10 NOVEL CONNECTIONS</h2>
     <ol>
-      <li>When <strong>Your Turn</strong> appears, choose one face-down card from the next guest.</li>
-      <li>Matching clue cards are automatically discarded.</li>
-      <li>The computer guests take turns clockwise.</li>
-      <li>Whichever guest holds The Last Guest when only one card remains loses.</li>
+      <li>Pass the iPad to the active player and tap <strong>TAP WHEN YOU HAVE THE IPAD</strong> to reveal your secret character and hand.</li>
+      <li>Choose one face-down card from the highlighted next player who still holds cards.</li>
+      <li>Matching clue pairs (out of 51 cards) discard automatically and advance the nursery rhyme.</li>
+      <li>Whichever player holds <strong>The Last Guest</strong> at the end loses, and all 10 secret characters are revealed.</li>
     </ol>
+    <h3>10 Gameplay Connections to <i>And Then There Were None</i></h3>
+    <ol id="connections-list" class="connections-list"></ol>
     <button id="start-from-rules" class="gold-button" type="button">RETURN TO THE MYSTERY</button>
   </dialog>
 </body>
